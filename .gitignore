@@ -1,0 +1,13 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.turbo/
+
+# env & secrets — NEVER commit real secrets
+.env
+
+# logs & os cruft
+*.log
+.DS_Store
