@@ -3,6 +3,7 @@
     "module": "commonjs",
     "target": "ES2023",
     "moduleResolution": "node",
+    "types": ["node"],
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "strictNullChecks": true,

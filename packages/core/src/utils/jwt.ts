@@ -1,0 +1,21 @@
+import { sign, SignOptions, verify } from "jsonwebtoken";
+
+export function signPayload(
+  payload: object | string,
+  secret: string,
+  options: SignOptions,
+) {
+  return sign(payload, secret, options);
+}
+
+export function decodePayload<T>(
+  token: string,
+  secret: string,
+): { valid: true; data: T } | { valid: false; data: null; error: any } {
+  try {
+    const data = verify(token, secret);
+    return { valid: true, data: data as T };
+  } catch (error) {
+    return { valid: false, data: null, error };
+  }
+}
