@@ -1,7 +1,27 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "daemon": false,
   "tasks": {
-    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
-    "dev": { "cache": false, "persistent": true }
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "tsconfig.tsbuildinfo"]
+    },
+    "build-deps": {
+      "dependsOn": [
+        "@repo/core#build",
+        "@repo/logger#build",
+        "@repo/db#build",
+        "@repo/cache#build"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "dependsOn": ["build-deps"],
+      "persistent": true,
+      "cache": false
+    },
+    "type-check": {
+      "dependsOn": ["build-deps"]
+    }
   }
 }
