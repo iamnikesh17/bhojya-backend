@@ -1,0 +1,36 @@
+{
+  "name": "@repo/event",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc && tsc-alias",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/core": "workspace:*",
+    "@nestjs/platform-socket.io": "^11.1.9",
+    "@nestjs/websockets": "^11.1.9",
+    "@nestjs/microservices": "^11.1.9",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "@socket.io/admin-ui": "^0.5.1",
+    "amqp-connection-manager": "^4.1.14",
+    "amqplib": "^0.10.4",
+    "redis": "^4.7.0",
+    "socket.io": "^4.8.1"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.1.9",
+    "@nestjs/core": "^11.1.9",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^11.1.9",
+    "@nestjs/core": "^11.1.9",
+    "rxjs": "^7.8.1",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.3",
+    "tsc-alias": "^1.8.16"
+  }
+}
