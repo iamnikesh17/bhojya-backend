@@ -1,6 +1,7 @@
 import { Type } from "class-transformer";
 import { IsBoolean, IsNumber, IsString, ValidateNested } from "class-validator";
-import { Transformer } from "../decorators";
+import { EnumProperty, Transformer } from "../decorators";
+import { Environment } from "@repo/core";
 
 class ApiOptions {
   @IsString()
@@ -9,6 +10,8 @@ class ApiOptions {
   @IsNumber() @Transformer("number") port: number;
   @IsString() jwtSecret: string;
   @IsBoolean() @Transformer("boolean") validateResponse: boolean;
+  @EnumProperty(Environment)
+  logs: Environment;
   @IsString() env: string;
 }
 class DatabaseConfig {
