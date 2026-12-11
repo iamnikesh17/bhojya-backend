@@ -25,6 +25,15 @@ export class VerifyRequestDTO {
   otp: string;
 }
 
+export class LoginRequestDTO {
+  @IsEmail()
+  @Trim()
+  email: string;
+
+  @IsString()
+  password: string;
+}
+
 class RegisterUserDTO {
   @IsString()
   id: string;
@@ -47,6 +56,20 @@ class VerifyUserDTO {
   isVerified: boolean;
 }
 
+class MeUserDTO {
+  @IsString()
+  id: string;
+
+  @IsString()
+  email: string;
+
+  @IsString()
+  name: string;
+
+  @IsBoolean()
+  isVerified: boolean;
+}
+
 export class RegisterResponseDTO {
   @IsString()
   message: string;
@@ -61,4 +84,25 @@ export class VerifyResponseDTO {
 
   @NestedDTO(VerifyUserDTO)
   data: VerifyUserDTO;
+}
+
+export class LoginResponseDTO {
+  @IsString()
+  message: string;
+
+  @NestedDTO(RegisterUserDTO)
+  data: RegisterUserDTO;
+}
+
+export class LogoutResponseDTO {
+  @IsString()
+  message: string;
+}
+
+export class MeResponseDTO {
+  @IsString()
+  message: string;
+
+  @NestedDTO(MeUserDTO)
+  data: MeUserDTO;
 }

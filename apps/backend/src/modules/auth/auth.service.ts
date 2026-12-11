@@ -1,10 +1,16 @@
 import { RequestContext } from "@/common/request-context";
 import { Injectable, Logger } from "@nestjs/common";
 import { ConnectionService } from "@repo/db";
-import { RegisterRequestDTO, VerifyRequestDTO } from "./auth.dto";
+import {
+  LoginRequestDTO,
+  RegisterRequestDTO,
+  VerifyRequestDTO,
+} from "./auth.dto";
 import { UserService } from "../user/user.service";
 import {
+  EmailNotVerifiedException,
   EntityNotFoundException,
+  InvalidCredentialsException,
   InvalidOtpException,
   OtpExpiredException,
   UserAlreadyExistsException,
@@ -14,6 +20,10 @@ import { CacheService } from "@/common/cache.service";
 import { ConfigService } from "@nestjs/config";
 import { AppConfig } from "@/common/config";
 import { MailService } from "../mail/mail.service";
+import { compare } from "bcryptjs";
+import { UserPayload } from "@/types/jwt";
+import { randomUUID } from "crypto";
+import { signPayload } from "@repo/core";
 
 @Injectable()
 export class AuthService {
@@ -77,6 +87,46 @@ export class AuthService {
 
     await this.cacheService.delete("otp", { email: body.email });
 
+    return user;
+  }
+
+  async login(ctx: RequestContext, body: LoginRequestDTO) {
+    const user = await this.userService.findByEmail(ctx, body.email);
+
+    if (!user) {
+      throw new InvalidCredentialsException();
+    }
+
+    const comparePassword = await compare(body.password, user.password);
+
+    if (!comparePassword) {
+      throw new InvalidCredentialsException();
+    }
+
+    if (!user.isVerified) {
+      throw new EmailNotVerifiedException();
+    }
+
+    const payload: Omit<UserPayload, "iat" | "exp"> = {
+      userId: user.id,
+      sessionId: randomUUID(),
+      type: "user",
+    };
+
+    const token = signPayload(
+      payload,
+      this.configService.get("apiOptions.jwtSecret", { infer: true }),
+      {
+        expiresIn: "7d",
+      },
+    );
+
+    return { user, token };
+  }
+
+  async me(ctx: RequestContext) {
+    const user = await this.userService.findById(ctx, ctx.data.userId);
+    if (!user) throw new EntityNotFoundException("User");
     return user;
   }
 }
