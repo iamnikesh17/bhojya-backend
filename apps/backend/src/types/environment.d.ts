@@ -18,6 +18,7 @@ declare global {
       EMAIL_SENDER: string;
       QUEUE_URLS: string;
       ACTIVITY_QUEUE_NAME: string;
+      LOGS_ENV: string;
       BYPASS_OTP?: string;
     }
   }

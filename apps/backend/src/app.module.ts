@@ -10,6 +10,7 @@ import { CacheService } from "./common/cache.service";
 import { AppConfig, configuration } from "./common/config";
 import { GlobalExceptionFilter } from "./common/filters";
 import { AuthGuard } from "./common/guards";
+import { AuthModule } from "./modules/auth/auth.module";
 
 @Module({
   imports: [
@@ -84,6 +85,7 @@ import { AuthGuard } from "./common/guards";
         };
       },
     }),
+    AuthModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },

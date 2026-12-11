@@ -13,6 +13,8 @@ class ApiOptions {
   @EnumProperty(Environment)
   logs: Environment;
   @IsString() env: string;
+  @IsString()
+  bypassOtp: string;
 }
 class DatabaseConfig {
   @IsString() url: string;

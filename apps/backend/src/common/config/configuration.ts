@@ -14,6 +14,7 @@ export const configuration = () => {
       validateResponse: process.env.API_VALIDATE_RESPONSE,
       env: process.env.NODE_ENV,
       logs: toEnvironment(process.env.LOGS_ENV),
+      bypassOtp: process.env.BYPASS_OTP,
     },
     database: {
       url: process.env.DATABASE_URL,
