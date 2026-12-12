@@ -5,6 +5,7 @@ import { REQUEST_CONTEXT_KEY } from "./constants";
 const TRANSLATIONS: Record<string, string> = {
   "error.common.unknown": "An unexpected error occurred",
   "error.common.entity_not_found": "The requested resource was not found",
+  "error.common.validation": "Validation error occured",
   "error.common.access_denied": "You do not have access to this resource",
   "error.auth.unauthorized": "You are not authorized",
   "error.auth.user_already_exists": "A user with this email already exists",

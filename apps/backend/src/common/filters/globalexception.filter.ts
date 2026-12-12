@@ -1,61 +1,37 @@
 import {
   ArgumentsHost,
-  BadRequestException,
   Catch,
-  HttpException,
-  Injectable,
+  ExceptionFilter,
+  HttpStatus,
   Logger,
 } from "@nestjs/common";
-import { BaseExceptionFilter } from "@nestjs/core";
-import { REQUEST_CONTEXT_KEY } from "@repo/core";
-import { QueryFailedError } from "typeorm";
+import { Response } from "express";
 import { BaseException, BaseExceptionSymbol } from "../errors";
 import { RequestContext } from "../request-context";
 
 @Catch()
-@Injectable()
-export class GlobalExceptionFilter extends BaseExceptionFilter {
-  constructor() {
-    super();
-  }
+export class GlobalExceptionFilter implements ExceptionFilter {
+  catch(exception: unknown, host: ArgumentsHost) {
+    const http = host.switchToHttp();
+    const res = http.getResponse<Response>();
+    const ctx = new RequestContext(host as any);
 
-  catch(baseException: unknown, host: ArgumentsHost) {
-    const req = host.switchToHttp().getRequest();
-    const ctx: RequestContext = req[REQUEST_CONTEXT_KEY];
-    let exception = baseException;
-
-    if (exception instanceof QueryFailedError) {
-      exception = this.handleDatabaseError(ctx, exception) || exception;
+    if (exception && (exception as any)[BaseExceptionSymbol]) {
+      const ex = exception as BaseException;
+      return res.status(ex.status).json({
+        statusCode: ex.status,
+        message: ex.err(ctx),
+        error: ex.errorCode,
+        meta: ex.meta(ctx),
+      });
     }
 
-    if (this.isCustomError(exception)) {
-      Logger.error(exception, { component: "GlobalExceptionFilter" });
-      exception = new HttpException(
-        {
-          statusCode: exception.status,
-          message: exception.err(ctx) || exception.message,
-          error: exception.errorCode,
-          meta: exception.meta?.(ctx),
-        },
-        exception.status,
-      );
-    }
-
-    super.catch(exception, host);
-  }
-
-  private isCustomError(exception: any): exception is BaseException {
-    return !!exception[BaseExceptionSymbol];
-  }
-
-  private handleDatabaseError(
-    ctx: RequestContext,
-    baseException: QueryFailedError,
-  ) {
-    if ("code" in baseException && baseException.code === "22003") {
-      return new BadRequestException(
-        ctx.translate("error.others.numeric_value_out_of_range"),
-      );
-    }
+    Logger.error(exception, "GlobalExceptionFilter");
+    return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+      statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      message: ctx.translate("error.common.unknown"),
+      error: "ERR-0000",
+      meta: null,
+    });
   }
 }
