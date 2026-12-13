@@ -1,6 +1,9 @@
 export * from "./base.entity";
 export * from "./user.entity";
-
+export * from "./restaurant-member.entity";
+export * from "./restaurant.entity";
+import { RestaurantMember } from "./restaurant-member.entity";
+import { Restaurant } from "./restaurant.entity";
 import { User } from "./user.entity";
 
-export const Entities = [User];
+export const Entities = [User, Restaurant, RestaurantMember];
