@@ -2,7 +2,7 @@ import { DynamicModule, Module, ModuleMetadata } from "@nestjs/common";
 import { TypeOrmModule, TypeOrmModuleOptions } from "@nestjs/typeorm";
 import { PostgresConnectionOptions } from "typeorm/driver/postgres/PostgresConnectionOptions.js";
 import { Entities } from "./entities";
-import { ConnectionService } from "./services";
+import { ConnectionService, EntityPatcherService } from "./services";
 
 type ConnectionModuleOptions = Omit<PostgresConnectionOptions, "type">;
 
@@ -40,8 +40,8 @@ export class DbModule {
             DbModule.getTypeormOptions(await options.useFactory(...args)),
         }),
       ],
-      providers: [ConnectionService],
-      exports: [ConnectionService],
+      providers: [ConnectionService, EntityPatcherService],
+      exports: [ConnectionService, EntityPatcherService],
     };
   }
 

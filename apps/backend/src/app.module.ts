@@ -12,6 +12,7 @@ import { GlobalExceptionFilter } from "./common/filters";
 import { AuthGuard } from "./common/guards";
 import { AuthModule } from "./modules/auth/auth.module";
 import { RestaurantModule } from "./modules/restaurant/restaurant.module";
+import { MenuModule } from "./modules/menu/menu.module";
 
 @Module({
   imports: [
@@ -88,6 +89,7 @@ import { RestaurantModule } from "./modules/restaurant/restaurant.module";
     }),
     AuthModule,
     RestaurantModule,
+    MenuModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },
