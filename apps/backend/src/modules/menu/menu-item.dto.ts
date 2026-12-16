@@ -1,4 +1,10 @@
-import { NestedDTO, Optional, Trim } from "@/common/decorators";
+import { NestedDTO, Optional, Transformer, Trim } from "@/common/decorators";
+import {
+  PaginationParamDTO,
+  PaginationResponseDTO,
+  SearchParamDTO,
+} from "@/common/dto";
+import { IntersectionType } from "@nestjs/mapped-types";
 import {
   IsBoolean,
   IsNumber,
@@ -11,6 +17,21 @@ import {
 
 export class CategoryIdParamDTO {
   @IsUUID() categoryId: string;
+}
+
+export class ItemIdParamDTO {
+  @IsUUID()
+  itemId: string;
+}
+
+export class ListItemQueryDTO extends IntersectionType(
+  PaginationParamDTO,
+  SearchParamDTO,
+) {
+  @IsBoolean()
+  @Transformer("boolean")
+  @Optional()
+  isAvailable?: boolean;
 }
 
 export class CreateItemRequestDTO {
@@ -28,6 +49,29 @@ export class CreateItemRequestDTO {
   @Min(0)
   @Max(100_000_000)
   price: number;
+
+  @IsBoolean()
+  @Optional()
+  isAvailable?: boolean;
+}
+
+export class UpdateItemRequestDTO {
+  @IsString()
+  @Trim()
+  @MaxLength(120)
+  @Optional()
+  name?: string;
+
+  @IsString()
+  @Trim()
+  @Optional()
+  description?: string;
+
+  @IsNumber()
+  @Min(0)
+  @Max(100_000_000)
+  @Optional()
+  price?: number;
 
   @IsBoolean()
   @Optional()
@@ -65,4 +109,15 @@ export class ItemResponseDTO {
 
   @NestedDTO(ItemDTO)
   data: ItemDTO;
+}
+
+export class ListItemResponseDTO {
+  @IsString()
+  message: string;
+
+  @NestedDTO(ItemDTO, { isArray: true })
+  data: ItemDTO[];
+
+  @NestedDTO(PaginationResponseDTO)
+  pagination: PaginationResponseDTO;
 }
