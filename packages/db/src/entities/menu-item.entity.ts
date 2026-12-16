@@ -3,6 +3,20 @@ import { BaseEntity } from "./base.entity";
 import { MenuCategory } from "./menu-category.entity";
 import { Restaurant } from "./restaurant.entity";
 
+export interface ModifierOption {
+  id: string;
+  name: string;
+  priceDelta: number; // minor units; + for upcharge, 0 for free, - for discount
+}
+export interface ModifierGroup {
+  id: string;
+  name: string;
+  required: boolean;
+  minSelect: number;
+  maxSelect: number;
+  options: ModifierOption[];
+}
+
 @Entity("menu_items")
 export class MenuItem extends BaseEntity {
   constructor(input?: DeepPartial<MenuItem>) {
@@ -23,6 +37,9 @@ export class MenuItem extends BaseEntity {
 
   @Column({ type: "varchar", nullable: true })
   imageUrl: string | null;
+
+  @Column({ type: "jsonb", nullable: true })
+  modifierGroups: ModifierGroup[] | null;
 
   @Column()
   categoryId: string;

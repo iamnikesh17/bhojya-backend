@@ -1,16 +1,22 @@
 import { RequestContext } from "@/common/request-context";
 import { Injectable } from "@nestjs/common";
-import { ConnectionService, EntityPatcherService } from "@repo/db";
+import { randomUUID } from "crypto";
+import {
+  ConnectionService,
+  EntityPatcherService,
+  MenuItem,
+  ModifierGroup,
+} from "@repo/db";
+import { ILike } from "typeorm";
 import {
   CreateItemRequestDTO,
   ListItemQueryDTO,
+  ModifierGroupInputDTO,
   UpdateItemRequestDTO,
 } from "./menu-item.dto";
 import { MenuCategoryService } from "./menu-category.service";
 import { RestaurantService } from "../restaurant/restaurant.service";
 import { Permission } from "@/common/permission";
-import { MenuItem } from "@repo/db/dist/entities/menu-item.entity";
-import { ILike } from "typeorm";
 import { EntityNotFoundException } from "@/common/errors";
 
 @Injectable()
@@ -21,6 +27,24 @@ export class MenuItemService {
     private restaurantService: RestaurantService,
     private entityPatcher: EntityPatcherService,
   ) {}
+
+  private buildModifierGroups(
+    input?: ModifierGroupInputDTO[],
+  ): ModifierGroup[] | null {
+    if (!input) return null;
+    return input.map((g) => ({
+      id: randomUUID(),
+      name: g.name,
+      required: g.required,
+      minSelect: g.minSelect,
+      maxSelect: g.maxSelect,
+      options: g.options.map((o) => ({
+        id: randomUUID(),
+        name: o.name,
+        priceDelta: o.priceDelta,
+      })),
+    }));
+  }
 
   async create(
     ctx: RequestContext,
@@ -46,6 +70,7 @@ export class MenuItemService {
         description: body.description ?? null,
         price: body.price,
         isAvailable: body.isAvailable ?? true,
+        modifierGroups: this.buildModifierGroups(body.modifierGroups),
         categoryId: category.id,
         restaurantId: category.restaurantId,
       }),
@@ -87,7 +112,6 @@ export class MenuItemService {
     }); // denormalized → no join
     return item;
   }
-
   async update(
     ctx: RequestContext,
     userId: string,
@@ -102,11 +126,15 @@ export class MenuItemService {
       permission: Permission.MENU_MANAGE,
     });
 
-    this.entityPatcher.patch(item, body);
+    const { modifierGroups, ...rest } = body; // peel modifierGroups off
+    this.entityPatcher.patch(item, rest); // patch only the pass-through fields
+
+    if (modifierGroups !== undefined) {
+      item.modifierGroups = this.buildModifierGroups(modifierGroups); // handle it explicitly
+    }
 
     return this.connection.getRepository(ctx, MenuItem).save(item);
   }
-
   async delete(
     ctx: RequestContext,
     userId: string,

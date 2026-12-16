@@ -34,6 +34,38 @@ export class ListItemQueryDTO extends IntersectionType(
   isAvailable?: boolean;
 }
 
+export class ModifierOptionInputDTO {
+  @IsString()
+  @Trim()
+  @MaxLength(80)
+  name: string;
+
+  @IsNumber()
+  @Min(-100_000_000)
+  priceDelta: number;
+}
+
+export class ModifierGroupInputDTO {
+  @IsString()
+  @Trim()
+  @MaxLength(80)
+  name: string;
+
+  @IsBoolean()
+  required: boolean;
+
+  @IsNumber()
+  @Min(0)
+  minSelect: number;
+
+  @IsNumber()
+  @Min(1)
+  maxSelect: number;
+
+  @NestedDTO(ModifierOptionInputDTO, { isArray: true })
+  options: ModifierOptionInputDTO[];
+}
+
 export class CreateItemRequestDTO {
   @IsString()
   @Trim()
@@ -53,6 +85,10 @@ export class CreateItemRequestDTO {
   @IsBoolean()
   @Optional()
   isAvailable?: boolean;
+
+  @NestedDTO(ModifierGroupInputDTO, { isArray: true })
+  @Optional()
+  modifierGroups?: ModifierGroupInputDTO[];
 }
 
 export class UpdateItemRequestDTO {
@@ -76,6 +112,39 @@ export class UpdateItemRequestDTO {
   @IsBoolean()
   @Optional()
   isAvailable?: boolean;
+
+  @NestedDTO(ModifierGroupInputDTO, { isArray: true })
+  @Optional()
+  modifierGroups?: ModifierGroupInputDTO[];
+}
+
+class ModifierOptionDTO {
+  @IsString()
+  id: string;
+
+  @IsString()
+  name: string;
+
+  @IsNumber()
+  priceDelta: number;
+}
+class ModifierGroupDTO {
+  @IsString()
+  id: string;
+
+  @IsString()
+  name: string;
+
+  @IsBoolean()
+  required: boolean;
+
+  @IsNumber()
+  minSelect: number;
+
+  @IsNumber()
+  maxSelect: number;
+
+  @NestedDTO(ModifierOptionDTO, { isArray: true }) options: ModifierOptionDTO[];
 }
 
 class ItemDTO {
@@ -101,6 +170,9 @@ class ItemDTO {
 
   @IsString()
   categoryId: string;
+
+  @NestedDTO(ModifierGroupDTO, { isArray: true }) @Optional() modifierGroups:
+    ModifierGroupDTO[] | null;
 }
 
 export class ItemResponseDTO {

@@ -59,6 +59,20 @@ export class MenuItemController {
         isAvailable: item.isAvailable,
         imageUrl: item.imageUrl,
         categoryId: item.categoryId,
+        modifierGroups: item.modifierGroups
+          ? item.modifierGroups.map((mg) => ({
+              id: mg.id,
+              name: mg.name,
+              minSelect: mg.minSelect,
+              maxSelect: mg.maxSelect,
+              required: mg.required,
+              options: mg.options.map((o) => ({
+                id: o.id,
+                name: o.name,
+                priceDelta: o.priceDelta,
+              })),
+            }))
+          : null,
       },
     };
   }
@@ -92,6 +106,20 @@ export class MenuItemController {
         isAvailable: item.isAvailable,
         imageUrl: item.imageUrl,
         categoryId: item.categoryId,
+        modifierGroups: item.modifierGroups
+          ? item.modifierGroups.map((mg) => ({
+              id: mg.id,
+              name: mg.name,
+              minSelect: mg.minSelect,
+              maxSelect: mg.maxSelect,
+              required: mg.required,
+              options: mg.options.map((o) => ({
+                id: o.id,
+                name: o.name,
+                priceDelta: o.priceDelta,
+              })),
+            }))
+          : null,
       })),
       pagination: getPaginationResponse(items, total, query),
     };
@@ -123,6 +151,20 @@ export class MenuItemController {
         isAvailable: item.isAvailable,
         imageUrl: item.imageUrl,
         categoryId: item.categoryId,
+        modifierGroups: item.modifierGroups
+          ? item.modifierGroups.map((mg) => ({
+              id: mg.id,
+              name: mg.name,
+              minSelect: mg.minSelect,
+              maxSelect: mg.maxSelect,
+              required: mg.required,
+              options: mg.options.map((o) => ({
+                id: o.id,
+                name: o.name,
+                priceDelta: o.priceDelta,
+              })),
+            }))
+          : null,
       },
     };
   }
@@ -156,6 +198,20 @@ export class MenuItemController {
         isAvailable: item.isAvailable,
         imageUrl: item.imageUrl,
         categoryId: item.categoryId,
+        modifierGroups: item.modifierGroups
+          ? item.modifierGroups.map((mg) => ({
+              id: mg.id,
+              name: mg.name,
+              minSelect: mg.minSelect,
+              maxSelect: mg.maxSelect,
+              required: mg.required,
+              options: mg.options.map((o) => ({
+                id: o.id,
+                name: o.name,
+                priceDelta: o.priceDelta,
+              })),
+            }))
+          : null,
       },
     };
   }
