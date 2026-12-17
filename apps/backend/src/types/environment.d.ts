@@ -20,6 +20,9 @@ declare global {
       ACTIVITY_QUEUE_NAME: string;
       LOGS_ENV: string;
       BYPASS_OTP?: string;
+      CLOUDINARY_CLOUD_NAME: string;
+      CLOUDINARY_API_KEY;
+      CLOUDINARY_API_SECRET;
     }
   }
 }

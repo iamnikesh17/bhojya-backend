@@ -13,6 +13,7 @@ import { AuthGuard } from "./common/guards";
 import { AuthModule } from "./modules/auth/auth.module";
 import { RestaurantModule } from "./modules/restaurant/restaurant.module";
 import { MenuModule } from "./modules/menu/menu.module";
+import { RxStorageModule } from "@repo/storage";
 
 @Module({
   imports: [
@@ -84,6 +85,19 @@ import { MenuModule } from "./modules/menu/menu.module";
             queueOptions: { durable: true },
             serializer: new RmqClientSerializer(),
           },
+        };
+      },
+    }),
+    RxStorageModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<AppConfig, true>) => {
+        const s = config.get("storage", { infer: true });
+
+        return {
+          cloudName: s.cloudName,
+          apiKey: s.apiKey,
+          apiSecret: s.apiSecret,
         };
       },
     }),

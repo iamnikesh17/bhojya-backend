@@ -12,7 +12,8 @@
         "@repo/logger#build",
         "@repo/db#build",
         "@repo/cache#build",
-        "@repo/event#build"
+        "@repo/event#build",
+        "@repo/storage#build"
       ],
       "outputs": ["dist/**"]
     },

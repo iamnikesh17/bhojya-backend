@@ -37,6 +37,11 @@ export const configuration = () => {
       urls: process.env.QUEUE_URLS ? JSON.parse(process.env.QUEUE_URLS) : [],
       activityQueueName: process.env.ACTIVITY_QUEUE_NAME,
     },
+    storage: {
+      cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+      apiKey: process.env.CLOUDINARY_API_KEY,
+      apiSecret: process.env.CLOUDINARY_API_SECRET,
+    },
   };
   return validateConfig(raw);
 };

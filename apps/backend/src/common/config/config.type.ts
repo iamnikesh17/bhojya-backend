@@ -38,6 +38,12 @@ class MessageQueueConfig {
   @IsString() activityQueueName: string;
 }
 
+class StorageConfig {
+  @IsString() cloudName: string;
+  @IsString() apiKey: string;
+  @IsString() apiSecret: string;
+}
+
 export class AppConfig {
   @ValidateNested() @Type(() => ApiOptions) apiOptions: ApiOptions;
   @ValidateNested() @Type(() => DatabaseConfig) database: DatabaseConfig;
@@ -46,4 +52,5 @@ export class AppConfig {
   @ValidateNested()
   @Type(() => MessageQueueConfig)
   messageQueue: MessageQueueConfig;
+  @ValidateNested() @Type(() => StorageConfig) storage: StorageConfig;
 }

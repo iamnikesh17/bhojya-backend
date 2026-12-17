@@ -14,6 +14,7 @@
     "@repo/cache": "workspace:*",
     "@repo/logger": "workspace:*",
     "@repo/event": "workspace:*",
+    "@repo/storage": "workspace:*",
     "@nestjs/common": "^11.1.9",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^11.1.9",
