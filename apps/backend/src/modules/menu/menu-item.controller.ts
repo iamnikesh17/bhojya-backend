@@ -20,10 +20,17 @@ import {
   ListItemQueryDTO,
   ListItemResponseDTO,
   UpdateItemRequestDTO,
+  UploadResultResponseDTO,
+  UploadSignatureResponseDTO,
 } from "./menu-item.dto";
 import { Transaction } from "@repo/db";
 import { getPaginationResponse } from "@repo/core";
 import { MessageResponseDTO } from "@/common/dto";
+import { RestaurantIdParamDTO } from "./menu-category.dto";
+import { UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { ApiConsumes } from "@nestjs/swagger";
+import { ValidationException } from "@/common/errors";
 
 @ApiTags("menu-items")
 @ApiCookieAuth()
@@ -58,6 +65,7 @@ export class MenuItemController {
         price: item.price,
         isAvailable: item.isAvailable,
         imageUrl: item.imageUrl,
+        imagePublicId: item.imagePublicId,
         categoryId: item.categoryId,
         modifierGroups: item.modifierGroups
           ? item.modifierGroups.map((mg) => ({
@@ -105,6 +113,7 @@ export class MenuItemController {
         price: item.price,
         isAvailable: item.isAvailable,
         imageUrl: item.imageUrl,
+        imagePublicId: item.imagePublicId,
         categoryId: item.categoryId,
         modifierGroups: item.modifierGroups
           ? item.modifierGroups.map((mg) => ({
@@ -150,6 +159,7 @@ export class MenuItemController {
         price: item.price,
         isAvailable: item.isAvailable,
         imageUrl: item.imageUrl,
+        imagePublicId: item.imagePublicId,
         categoryId: item.categoryId,
         modifierGroups: item.modifierGroups
           ? item.modifierGroups.map((mg) => ({
@@ -197,6 +207,7 @@ export class MenuItemController {
         price: item.price,
         isAvailable: item.isAvailable,
         imageUrl: item.imageUrl,
+        imagePublicId: item.imagePublicId,
         categoryId: item.categoryId,
         modifierGroups: item.modifierGroups
           ? item.modifierGroups.map((mg) => ({
@@ -231,6 +242,74 @@ export class MenuItemController {
       message: ctx.translate("success.entity_deleted", {
         args: { entity: "Menu item" },
       }),
+    };
+  }
+
+  /** Get a signed Cloudinary upload for this restaurant's menu images. */
+  @Post("restaurants/:restaurantId/menu/upload-signature")
+  @ValidateResponse(UploadSignatureResponseDTO)
+  async uploadSignature(
+    @Ctx("user") ctx: RequestContext,
+    @Param() p: RestaurantIdParamDTO,
+  ): Promise<UploadSignatureResponseDTO> {
+    const sig = await this.menuItemService.getUploadSignature(
+      ctx,
+      ctx.data.userId,
+      p.restaurantId,
+    );
+    return {
+      message: ctx.translate("success.entity_fetched", {
+        args: { entity: "Upload signature" },
+      }),
+      data: sig,
+    };
+  }
+
+  /** Upload a menu image THROUGH the backend (multipart form field "file"). */
+  @Post("restaurants/:restaurantId/menu/upload")
+  @ApiConsumes("multipart/form-data")
+  @UseInterceptors(FileInterceptor("file"))
+  @ValidateResponse(UploadResultResponseDTO)
+  async uploadImage(
+    @Ctx("user") ctx: RequestContext,
+    @Param() p: RestaurantIdParamDTO,
+    @UploadedFile() file?: Express.Multer.File,
+  ): Promise<UploadResultResponseDTO> {
+    if (!file) {
+      throw new ValidationException([
+        {
+          property: "file",
+          constraints: { required: "An image file is required" },
+        } as any,
+      ]);
+    }
+    if (!file.mimetype.startsWith("image/")) {
+      throw new ValidationException([
+        {
+          property: "file",
+          constraints: { mimetype: "File must be an image" },
+        } as any,
+      ]);
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new ValidationException([
+        {
+          property: "file",
+          constraints: { size: "Image must be under 5MB" },
+        } as any,
+      ]);
+    }
+    const result = await this.menuItemService.uploadImage(
+      ctx,
+      ctx.data.userId,
+      p.restaurantId,
+      file,
+    );
+    return {
+      message: ctx.translate("success.entity_created", {
+        args: { entity: "Image" },
+      }),
+      data: result,
     };
   }
 }

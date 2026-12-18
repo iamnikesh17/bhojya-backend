@@ -41,4 +41,22 @@ export class StorageService {
   async deleteAsset(publicId: string): Promise<void> {
     await cloudinary.uploader.destroy(publicId);
   }
+
+  /** Upload a file buffer straight to Cloudinary (server-side / through-backend). */
+  uploadBuffer(
+    buffer: Buffer,
+    folder: string,
+  ): Promise<{ url: string; publicId: string }> {
+    return new Promise((resolve, reject) => {
+      const upload = cloudinary.uploader.upload_stream(
+        { folder, resource_type: "image" },
+        (error, result) => {
+          if (error || !result)
+            return reject(error ?? new Error("Cloudinary upload failed"));
+          resolve({ url: result.secure_url, publicId: result.public_id });
+        },
+      );
+      upload.end(buffer); // feed the bytes into the stream
+    });
+  }
 }

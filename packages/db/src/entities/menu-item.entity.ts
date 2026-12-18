@@ -38,6 +38,9 @@ export class MenuItem extends BaseEntity {
   @Column({ type: "varchar", nullable: true })
   imageUrl: string | null;
 
+  @Column({ type: "varchar", nullable: true })
+  imagePublicId: string | null;
+
   @Column({ type: "jsonb", nullable: true })
   modifierGroups: ModifierGroup[] | null;
 

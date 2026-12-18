@@ -82,6 +82,16 @@ export class CreateItemRequestDTO {
   @Max(100_000_000)
   price: number;
 
+  @IsString()
+  @Trim()
+  @Optional()
+  imageUrl?: string;
+
+  @IsString()
+  @Trim()
+  @Optional()
+  imagePublicId?: string;
+
   @IsBoolean()
   @Optional()
   isAvailable?: boolean;
@@ -112,6 +122,16 @@ export class UpdateItemRequestDTO {
   @IsBoolean()
   @Optional()
   isAvailable?: boolean;
+
+  @IsString()
+  @Trim()
+  @Optional()
+  imageUrl?: string;
+
+  @IsString()
+  @Trim()
+  @Optional()
+  imagePublicId?: string;
 
   @NestedDTO(ModifierGroupInputDTO, { isArray: true })
   @Optional()
@@ -147,6 +167,23 @@ class ModifierGroupDTO {
   @NestedDTO(ModifierOptionDTO, { isArray: true }) options: ModifierOptionDTO[];
 }
 
+class UploadSignatureDTO {
+  @IsString()
+  signature: string;
+
+  @IsNumber()
+  timestamp: number;
+
+  @IsString()
+  apiKey: string;
+
+  @IsString()
+  cloudName: string;
+
+  @IsString()
+  folder: string;
+}
+
 class ItemDTO {
   @IsString()
   id: string;
@@ -167,6 +204,10 @@ class ItemDTO {
   @IsString()
   @Optional()
   imageUrl: string | null;
+
+  @IsString()
+  @Optional()
+  imagePublicId: string | null;
 
   @IsString()
   categoryId: string;
@@ -192,4 +233,20 @@ export class ListItemResponseDTO {
 
   @NestedDTO(PaginationResponseDTO)
   pagination: PaginationResponseDTO;
+}
+
+export class UploadSignatureResponseDTO {
+  @IsString()
+  message: string;
+
+  @NestedDTO(UploadSignatureDTO) data: UploadSignatureDTO;
+}
+
+class UploadResultDTO {
+  @IsString() url: string;
+  @IsString() publicId: string;
+}
+export class UploadResultResponseDTO {
+  @IsString() message: string;
+  @NestedDTO(UploadResultDTO) data: UploadResultDTO;
 }

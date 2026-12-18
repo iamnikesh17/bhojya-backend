@@ -4,7 +4,8 @@
     "outDir": "dist",
     "rootDir": "src",
     "baseUrl": "src",
-    "paths": { "@/*": ["./*"] }
+    "paths": { "@/*": ["./*"] },
+    "types": ["node", "multer"]
   },
   "include": ["src"]
 }

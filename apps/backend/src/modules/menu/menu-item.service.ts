@@ -18,6 +18,7 @@ import { MenuCategoryService } from "./menu-category.service";
 import { RestaurantService } from "../restaurant/restaurant.service";
 import { Permission } from "@/common/permission";
 import { EntityNotFoundException } from "@/common/errors";
+import { StorageService } from "@repo/storage";
 
 @Injectable()
 export class MenuItemService {
@@ -26,6 +27,7 @@ export class MenuItemService {
     private categoryService: MenuCategoryService,
     private restaurantService: RestaurantService,
     private entityPatcher: EntityPatcherService,
+    private storageService: StorageService,
   ) {}
 
   private buildModifierGroups(
@@ -112,6 +114,7 @@ export class MenuItemService {
     }); // denormalized → no join
     return item;
   }
+
   async update(
     ctx: RequestContext,
     userId: string,
@@ -119,22 +122,30 @@ export class MenuItemService {
     body: UpdateItemRequestDTO,
   ) {
     const item = await this.findOne(ctx, userId, itemId);
-
     await this.restaurantService.assertPermission(ctx, {
       restaurantId: item.restaurantId,
       userId,
       permission: Permission.MENU_MANAGE,
     });
 
-    const { modifierGroups, ...rest } = body; // peel modifierGroups off
-    this.entityPatcher.patch(item, rest); // patch only the pass-through fields
+    const oldPublicId = item.imagePublicId; // ← remember the current image before patching
 
+    const { modifierGroups, ...rest } = body;
+    this.entityPatcher.patch(item, rest); // copies name/price/imageUrl/imagePublicId…
     if (modifierGroups !== undefined) {
-      item.modifierGroups = this.buildModifierGroups(modifierGroups); // handle it explicitly
+      item.modifierGroups = this.buildModifierGroups(modifierGroups);
     }
 
-    return this.connection.getRepository(ctx, MenuItem).save(item);
+    const saved = await this.connection.getRepository(ctx, MenuItem).save(item);
+
+    // the image was replaced → delete the OLD asset, but only AFTER the DB commits
+    if (oldPublicId && oldPublicId !== saved.imagePublicId) {
+      ctx.cb.push(() => this.storageService.deleteAsset(oldPublicId));
+    }
+
+    return saved;
   }
+
   async delete(
     ctx: RequestContext,
     userId: string,
@@ -147,5 +158,37 @@ export class MenuItemService {
       permission: Permission.MENU_MANAGE,
     });
     await this.connection.getRepository(ctx, MenuItem).remove(item);
+  }
+
+  async getUploadSignature(
+    ctx: RequestContext,
+    userId: string,
+    restaurantId: string,
+  ) {
+    await this.restaurantService.assertPermission(ctx, {
+      restaurantId,
+      userId,
+      permission: Permission.MENU_MANAGE,
+    });
+    return this.storageService.getUploadSignature(
+      `bhojya/${restaurantId}/menu`,
+    );
+  }
+
+  async uploadImage(
+    ctx: RequestContext,
+    userId: string,
+    restaurantId: string,
+    file: Express.Multer.File,
+  ) {
+    await this.restaurantService.assertPermission(ctx, {
+      restaurantId,
+      userId,
+      permission: Permission.MENU_MANAGE,
+    });
+    return this.storageService.uploadBuffer(
+      file.buffer,
+      `bhojya/${restaurantId}/menu`,
+    );
   }
 }

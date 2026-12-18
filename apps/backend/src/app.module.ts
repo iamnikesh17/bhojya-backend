@@ -90,6 +90,7 @@ import { RxStorageModule } from "@repo/storage";
     }),
     RxStorageModule.forRootAsync({
       imports: [ConfigModule],
+      isGlobal: true,
       inject: [ConfigService],
       useFactory: (config: ConfigService<AppConfig, true>) => {
         const s = config.get("storage", { infer: true });
